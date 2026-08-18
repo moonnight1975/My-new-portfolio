@@ -21,6 +21,8 @@ const canUseLowDataMode = () => {
   return Boolean(connection?.saveData) || connection?.effectiveType === '2g';
 };
 
+import MagneticButton from '../components/MagneticButton';
+
 const Home = () => {
   const canStreamHeroVideo = useMediaQuery(HERO_VIDEO_QUERY);
   const [prefersLowDataMode, setPrefersLowDataMode] = useState(() =>
@@ -146,39 +148,117 @@ const Home = () => {
             </em>
           </h1>
 
-          <p
-            className="animate-fade-rise-delay"
-            style={{
-              color: 'rgba(255, 255, 255, 0.75)',
-              fontSize: 'clamp(1.05rem, 2.5vw, 1.25rem)',
-              maxWidth: '46rem',
-              marginTop: '2.5rem',
-              lineHeight: 1.75,
-              fontFamily: 'var(--font-body)',
-              position: 'relative',
-              zIndex: 2,
-              fontWeight: 400,
-            }}
-          >
-            I'm a computer science student focused on building real-world
-            projects - from full-stack apps to system-level tools. I enjoy
-            turning complex problems into simple, functional solutions.
-          </p>
+          <div className="animate-fade-rise-delay" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', marginTop: '2.5rem' }}>
+            <p
+              style={{
+                color: 'rgba(255, 255, 255, 0.75)',
+                fontSize: 'clamp(1.05rem, 2.5vw, 1.25rem)',
+                maxWidth: '46rem',
+                lineHeight: 1.75,
+                fontFamily: 'var(--font-body)',
+                position: 'relative',
+                zIndex: 2,
+                fontWeight: 400,
+                margin: 0,
+              }}
+            >
+              Computer Science Engineering student building full-stack applications, intelligent systems, and immersive AR/VR experiences.
+            </p>
+            <p style={{
+                color: '#4facfe',
+                fontSize: '0.95rem',
+                fontFamily: 'var(--font-body)',
+                letterSpacing: '0.05em',
+                fontWeight: 500,
+                margin: 0,
+                position: 'relative',
+                zIndex: 2
+            }}>
+                AI/ML • Full Stack • Systems • AR/VR
+            </p>
+          </div>
 
-          <Link
-            to="/projects"
-            id="hero-cta-explore"
-            className="animate-fade-rise-delay-2 hero-cta-btn"
-          >
-            <span className="hero-cta-inner">
-              Explore Projects
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: '8px' }}>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </span>
-            <div className="hero-cta-bg"></div>
-          </Link>
+          <div style={{ display: 'flex', gap: '1rem', marginTop: '2.5rem', position: 'relative', zIndex: 2 }} className="animate-fade-rise-delay-2">
+              <MagneticButton
+                isRouterLink={true}
+                link="/projects"
+                label={<span>Explore Projects <span className="arrow-hover">→</span></span>}
+                paddingX={28}
+                paddingY={16}
+                radius={9999}
+                magnet={12}
+                fill="rgba(255, 255, 255, 0.05)"
+                sweepColor="rgba(255, 255, 255, 0.12)"
+                textColor="#ffffff"
+                sweepTextColor="#ffffff"
+                borderOptions={{ color: "rgba(255, 255, 255, 0.15)", width: 1 }}
+                font={{
+                  fontFamily: "var(--font-body)",
+                  fontWeight: 500,
+                  fontSize: "0.95rem",
+                  lineHeight: "1em"
+                }}
+                style={{
+                  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.1)"
+                }}
+              />
+              
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="hero-cta-secondary"
+              >
+                View Resume ↗
+              </a>
+          </div>
+        </section>
+
+        <section aria-label="Currently Building" className="content-section">
+            <div className="section-container">
+                <h2 className="section-title">Currently Building</h2>
+                <div className="featured-card glass-card">
+                    <div className="featured-card-content">
+                        <div className="status-indicator">
+                            <span className="pulse-dot"></span> CURRENTLY BUILDING
+                        </div>
+                        <h3 className="card-title">AI Trust Score</h3>
+                        <p className="card-desc">
+                            Making AI responses more trustworthy through automated evaluation, confidence analysis and fact-checking techniques.
+                        </p>
+                        <div className="card-meta">
+                            Researching · Prototyping · 2026
+                        </div>
+                        <Link to="/projects" className="card-link">View Project <span className="arrow-hover">→</span></Link>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-label="What I Build" className="content-section">
+            <div className="section-container">
+                <h2 className="section-title">What I Build</h2>
+                <div className="three-column-grid">
+                    <div className="build-card">
+                        <div className="build-icon">01</div>
+                        <h3>Software</h3>
+                        <p>Full-stack applications, desktop tools and developer-focused systems.</p>
+                        <div className="tech-line">React · Next.js · Python · FastAPI</div>
+                    </div>
+                    <div className="build-card">
+                        <div className="build-icon">02</div>
+                        <h3>Intelligent Systems</h3>
+                        <p>AI, machine learning and computer-vision solutions focused on practical problems.</p>
+                        <div className="tech-line">Python · YOLO · Computer Vision · LLMs</div>
+                    </div>
+                    <div className="build-card">
+                        <div className="build-icon">03</div>
+                        <h3>Immersive Experiences</h3>
+                        <p>AR and VR applications that combine software with interactive environments.</p>
+                        <div className="tech-line">Unity · AR Foundation · XR</div>
+                    </div>
+                </div>
+            </div>
         </section>
       </div>
 

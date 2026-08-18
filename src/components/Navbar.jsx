@@ -1,31 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Projects', to: '/projects' },
+  { label: 'Lab', to: '/lab' },
+  { label: 'Experience', to: '/experience' },
   { label: 'Certificates', to: '/certificates' },
   { label: 'About', to: '/about' },
 ];
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
   const handleMenuClose = () => setIsMenuOpen(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
     <nav
-      className="relative z-10"
+      className={`nav-wrapper ${isScrolled ? 'is-scrolled' : ''}`}
       aria-label="Primary"
-      style={{ fontFamily: 'var(--font-body)' }}
     >
-      <div className="nav-shell">
+      <div className="nav-shell glass-nav">
+        <div className="glass-nav-highlight"></div>
         <Link
           to="/"
           aria-label="Litto.dev home"
           className="nav-brand"
         >
           Litto.dev
-          <sup style={{ fontSize: '0.75rem', verticalAlign: 'super' }}>®</sup>
         </Link>
 
         <ul className="nav-links-desktop">
@@ -44,19 +56,20 @@ const Navbar = () => {
           ))}
         </ul>
 
-        <div className="nav-actions">
-          <Link
-            to="/projects"
-            id="nav-cta-view-work"
-            className="liquid-glass nav-cta nav-interactive"
+        <div className="nav-resume-wrapper">
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+            className="nav-resume-btn"
           >
-            View Work
-          </Link>
+            View Resume ↗
+          </a>
         </div>
 
         <button
           type="button"
-          className="liquid-glass nav-menu-toggle"
+          className={`nav-menu-toggle ${isMenuOpen ? 'is-open' : ''}`}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-nav-panel"
           aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -70,7 +83,7 @@ const Navbar = () => {
 
       <div
         id="mobile-nav-panel"
-        className={`nav-mobile-panel${isMenuOpen ? ' is-open' : ''}`}
+        className={`nav-mobile-panel ${isMenuOpen ? 'is-open' : ''}`}
       >
         <div className="nav-mobile-panel-inner">
           <ul className="nav-mobile-list">
@@ -91,175 +104,323 @@ const Navbar = () => {
           </ul>
 
           <a
-            href="mailto:pappachanlitto@gmail.com"
-            className="liquid-glass nav-mobile-contact nav-interactive"
+            href="/resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+            className="nav-mobile-contact"
             onClick={handleMenuClose}
           >
-            Contact Me
+            View Resume ↗
           </a>
         </div>
       </div>
 
       <style>{`
-        .nav-shell {
+        /* Custom animation to preserve translateX */
+        @keyframes nav-fade-rise {
+          from {
+            opacity: 0;
+            transform: translate(-50%, 24px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
+        }
+
+        /* Wrapper to center the floating nav */
+        .nav-wrapper {
+          position: fixed;
+          top: 22px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 1000;
+          width: min(1100px, calc(100vw - 48px));
+          transition: top 0.4s ease;
+          font-family: var(--font-body);
+          opacity: 0;
+          box-sizing: border-box;
+        }
+
+        body.is-loaded .nav-wrapper {
+          animation: nav-fade-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+        }
+
+        .is-scrolled {
+          top: 14px;
+        }
+
+        /* The Liquid Glass Container */
+        .glass-nav {
+          position: relative;
+          width: 100%;
+          box-sizing: border-box;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1rem;
-          padding: 1.5rem 2rem;
-          max-width: 80rem;
-          margin: 0 auto;
+          padding: 0.75rem 1.25rem 0.75rem 1.5rem;
+          border-radius: 30px;
+          
+          /* Very subtle tint */
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.05) 0%,
+            rgba(10, 20, 40, 0.15) 100%
+          );
+          
+          /* Strong blur for refraction */
+          backdrop-filter: blur(24px) saturate(1.2);
+          -webkit-backdrop-filter: blur(24px) saturate(1.2);
+          
+          /* Thin border with varied opacity */
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-bottom-color: rgba(255, 255, 255, 0.05);
+          
+          /* Soft, expansive shadow for floating effect */
+          box-shadow: 
+            0 12px 32px rgba(0, 0, 0, 0.25),
+            0 2px 8px rgba(0, 0, 0, 0.1);
+            
+          transition: background 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease;
         }
 
+        .is-scrolled .glass-nav {
+          background: linear-gradient(
+            180deg,
+            rgba(10, 20, 30, 0.25) 0%,
+            rgba(5, 10, 15, 0.4) 100%
+          );
+          backdrop-filter: blur(32px) saturate(1.1);
+          -webkit-backdrop-filter: blur(32px) saturate(1.1);
+          box-shadow: 
+            0 16px 40px rgba(0, 0, 0, 0.4),
+            0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Internal Highlight */
+        .glass-nav-highlight {
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          pointer-events: none;
+          box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+          z-index: 0;
+        }
+
+        /* Brand */
         .nav-brand {
           font-family: 'Instrument Serif', serif;
-          font-size: 1.875rem;
-          letter-spacing: -0.02em;
-          color: hsl(var(--foreground));
+          font-size: 1.5rem;
+          letter-spacing: -0.01em;
+          color: #fff;
           text-decoration: none;
           line-height: 1;
-          flex-shrink: 0;
+          position: relative;
+          z-index: 1;
         }
 
+        /* Desktop Links */
         .nav-links-desktop {
           display: flex;
-          gap: 1.5rem;
+          gap: 0.25rem;
           list-style: none;
           align-items: center;
+          position: relative;
+          z-index: 1;
         }
 
         .velorah-nav-link {
-          font-size: 0.875rem;
+          font-size: 0.85rem;
+          font-weight: 500;
           text-decoration: none;
-          color: hsl(var(--muted-foreground));
-          transition: color 0.2s ease;
+          color: rgba(255, 255, 255, 0.75);
+          padding: 0.45rem 1rem;
+          border-radius: 9999px;
+          transition: all 0.3s ease;
+          position: relative;
         }
 
-        .velorah-nav-link:hover,
+        .velorah-nav-link:hover {
+          color: #fff;
+          transform: translateY(-1px);
+        }
+
         .velorah-nav-link.is-active {
-          color: hsl(var(--foreground));
+          color: #fff;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
-        .nav-actions {
+        /* Actions */
+        .nav-resume-wrapper {
           display: flex;
           align-items: center;
           justify-content: flex-end;
-          min-width: 9rem;
+          position: relative;
+          z-index: 1;
         }
 
-        .nav-cta,
-        .nav-mobile-contact {
+        .nav-resume-btn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
           border-radius: 9999px;
-          padding: 0.875rem 1.5rem;
-          font-size: 0.875rem;
-          color: hsl(var(--foreground));
+          padding: 0.5rem 1.25rem;
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: #fff;
           text-decoration: none;
-          background: none;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          transition: all 0.3s ease;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
 
-        .nav-interactive {
-          transition: transform 0.2s ease, background-color 0.2s ease;
+        .nav-resume-btn:hover {
+          background: rgba(255, 255, 255, 0.12);
+          border-color: rgba(255, 255, 255, 0.25);
+          transform: translateY(-1px);
         }
 
-        .nav-interactive:hover {
-          transform: translateY(-1px) scale(1.02);
-        }
-
+        /* Mobile Toggle */
         .nav-menu-toggle {
           display: none;
-          width: 3rem;
-          height: 3rem;
-          border-radius: 9999px;
+          width: 2.5rem;
+          height: 2.5rem;
+          border-radius: 50%;
           align-items: center;
           justify-content: center;
-          gap: 0.22rem;
-          background: none;
-          border: none;
+          gap: 4px;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.1);
           cursor: pointer;
           flex-direction: column;
+          position: relative;
+          z-index: 1;
+          transition: background 0.3s ease;
+        }
+
+        .nav-menu-toggle:hover {
+          background: rgba(255, 255, 255, 0.1);
         }
 
         .nav-menu-toggle span {
-          width: 1rem;
+          width: 1.2rem;
           height: 1.5px;
-          background: hsl(var(--foreground));
-          border-radius: 9999px;
-          transition: transform 0.2s ease, opacity 0.2s ease;
+          background: #fff;
+          border-radius: 2px;
+          transition: all 0.3s ease;
         }
 
+        .nav-menu-toggle.is-open span:nth-child(1) {
+          transform: translateY(5.5px) rotate(45deg);
+        }
+
+        .nav-menu-toggle.is-open span:nth-child(2) {
+          opacity: 0;
+        }
+
+        .nav-menu-toggle.is-open span:nth-child(3) {
+          transform: translateY(-5.5px) rotate(-45deg);
+        }
+
+        /* Mobile Panel */
         .nav-mobile-panel {
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 0;
+          right: 0;
           display: none;
         }
 
-        @media (max-width: 767px) {
-          .nav-shell {
-            padding: 1rem 1.25rem;
+        @media (max-width: 1024px) {
+          .nav-wrapper {
+            width: calc(100vw - 40px);
           }
+        }
 
+        @media (max-width: 900px) {
           .nav-links-desktop,
-          .nav-actions {
+          .nav-resume-wrapper {
             display: none;
           }
 
           .nav-menu-toggle {
-            display: inline-flex;
+            display: flex;
           }
 
           .nav-mobile-panel {
             display: grid;
             grid-template-rows: 0fr;
-            transition: grid-template-rows 0.25s ease, opacity 0.25s ease, margin 0.25s ease;
+            transition: grid-template-rows 0.3s ease, opacity 0.3s ease;
             opacity: 0;
-            margin: 0 1.25rem;
+            pointer-events: none;
           }
 
           .nav-mobile-panel.is-open {
             grid-template-rows: 1fr;
             opacity: 1;
-            margin-bottom: 1rem;
+            pointer-events: auto;
           }
 
           .nav-mobile-panel-inner {
             overflow: hidden;
-            padding: 0 0.25rem;
+            background: linear-gradient(
+              180deg,
+              rgba(10, 20, 30, 0.6) 0%,
+              rgba(5, 10, 15, 0.8) 100%
+            );
+            backdrop-filter: blur(24px) saturate(1.2);
+            -webkit-backdrop-filter: blur(24px) saturate(1.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 0.5rem;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
           }
 
           .nav-mobile-list {
             list-style: none;
-            display: grid;
-            gap: 0.5rem;
-            padding: 0.35rem 0 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 0;
+            margin: 0 0 0.5rem 0;
           }
 
           .nav-mobile-link,
           .nav-mobile-contact {
             display: block;
             width: 100%;
-            padding: 0.95rem 1rem;
-            border-radius: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
             text-decoration: none;
-            color: hsl(var(--muted-foreground));
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.95rem;
+            font-weight: 500;
+            background: transparent;
+            transition: all 0.2s ease;
           }
 
           .nav-mobile-link.is-active,
           .nav-mobile-link:hover,
           .nav-mobile-contact:hover {
-            color: hsl(var(--foreground));
-            border-color: rgba(255, 255, 255, 0.18);
+            color: #fff;
             background: rgba(255, 255, 255, 0.08);
           }
 
           .nav-mobile-contact {
             text-align: center;
-            margin-bottom: 0.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
           }
         }
+
+        @media (max-width: 768px) {
+          .nav-wrapper {
+            width: calc(100vw - 28px);
+          }
+        }
+
       `}</style>
     </nav>
   );

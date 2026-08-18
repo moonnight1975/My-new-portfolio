@@ -7,14 +7,24 @@ import './index.css';
 const About = lazy(() => import('./pages/About'));
 const Project = lazy(() => import('./pages/Project'));
 const Certificate = lazy(() => import('./pages/Certificate'));
+const Lab = lazy(() => import('./pages/Lab'));
+const Experience = lazy(() => import('./pages/Experience'));
 import Cursor from './components/Cursor';
 import BackgroundScene from './components/BackgroundScene';
+import Loader from './components/Loader';
 
 const App = () => {
     const canUseDesktopEffects = useMediaQuery(ENHANCED_UI_QUERY);
+    const [isLoading, setIsLoading] = React.useState(true);
+
+    const handleLoaderComplete = () => {
+        setIsLoading(false);
+        document.body.classList.add('is-loaded');
+    };
 
     return (
         <Router>
+            {isLoading && <Loader onComplete={handleLoaderComplete} />}
             {canUseDesktopEffects ? (
                 <>
                     <BackgroundScene />
@@ -27,6 +37,8 @@ const App = () => {
                     <Route path="/about" element={<About />} />
                     <Route path="/projects" element={<Project />} />
                     <Route path="/certificates" element={<Certificate />} />
+                    <Route path="/lab" element={<Lab />} />
+                    <Route path="/experience" element={<Experience />} />
                 </Routes>
             </Suspense>
         </Router>
