@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://litto.vercel.app/sitemap.xml
