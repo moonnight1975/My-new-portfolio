@@ -15,10 +15,41 @@ const Home = () => {
         position: 'relative',
         minHeight: '100vh',
         overflow: 'hidden',
-        background:
-          'radial-gradient(circle at 50% 0%, rgba(212, 175, 106, 0.18) 0%, transparent 55%), linear-gradient(180deg, rgba(247, 243, 235, 0.85) 0%, rgba(241, 234, 222, 0.92) 100%)',
+        background: '#f4efe6',
       }}
     >
+      {/* Blossom Background Image */}
+      <img
+        src="/home-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        decoding="async"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'center',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Soft Warm Beige Readability Veil */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 1,
+          pointerEvents: 'none',
+          background:
+            'radial-gradient(circle at 50% 25%, rgba(250, 246, 238, 0.58) 0%, rgba(244, 239, 230, 0.78) 65%, rgba(235, 226, 211, 0.9) 100%)',
+        }}
+      />
+
       <Seo
         title="Litto.dev — Litto Biju Pappachan | Software Developer & AI/ML Builder"
         description="Portfolio of Litto Biju Pappachan — Computer Science Engineering student & Software Developer building full-stack systems, AI/ML applications, and immersive AR/VR experiences."
