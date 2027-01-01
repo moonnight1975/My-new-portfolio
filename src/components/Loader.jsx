@@ -1,352 +1,303 @@
 import React, { useEffect, useState } from 'react';
 
-const Loader = ({ onComplete }) => {
-  const [phase, setPhase] = useState(0);
-  const [exiting, setExiting] = useState(false);
-  const [statusText, setStatusText] = useState('Initializing...');
+const POP_BOXES = [
+  { top: '26%', left: '22%', size: 16, delay: '0.05s', duration: '0.85s', tone: 'gold' },
+  { top: '20%', left: '38%', size: 12, delay: '0.28s', duration: '0.78s', tone: 'cream' },
+  { top: '22%', left: '62%', size: 18, delay: '0.15s', duration: '0.92s', tone: 'outline' },
+  { top: '28%', left: '76%', size: 14, delay: '0.42s', duration: '0.8s', tone: 'gold' },
+  { top: '44%', left: '16%', size: 20, delay: '0.35s', duration: '0.95s', tone: 'outline' },
+  { top: '48%', left: '82%', size: 16, delay: '0.18s', duration: '0.88s', tone: 'cream' },
+  { top: '66%', left: '24%', size: 14, delay: '0.52s', duration: '0.82s', tone: 'cream' },
+  { top: '68%', left: '44%', size: 12, delay: '0.22s', duration: '0.76s', tone: 'gold' },
+  { top: '64%', left: '60%', size: 18, delay: '0.6s', duration: '0.9s', tone: 'outline' },
+  { top: '62%', left: '75%', size: 14, delay: '0.32s', duration: '0.84s', tone: 'gold' },
+];
 
-  const messages = [
-    'Initializing...',
-    'Opening the lab...',
-    'Gathering projects...',
-    'Waking the systems...',
-    'Ready.'
-  ];
+const Loader = ({ onComplete }) => {
+  const [progress, setProgress] = useState(0);
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    // Respect reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const baseDelay = prefersReducedMotion ? 150 : 350;
+    const duration = prefersReducedMotion ? 300 : 1150;
+    const startTime = performance.now();
+    let rafId;
+    let exitTimer;
+    let completeTimer;
 
-    const sequence = async () => {
-      // Phase 0: Logo appears (Initial state)
-      setPhase(0);
-      setStatusText(messages[0]);
-      await new Promise(r => setTimeout(r, baseDelay));
+    const tick = (now) => {
+      const elapsed = now - startTime;
+      const raw = Math.min(1, elapsed / duration);
+      // Smooth ease-in-out curve for organic loading feel
+      const eased = raw < 0.5
+        ? 2 * raw * raw
+        : 1 - Math.pow(-2 * raw + 2, 2) / 2;
 
-      // Phase 1: Opening the lab (Stars appear)
-      setPhase(1);
-      setStatusText(messages[1]);
-      await new Promise(r => setTimeout(r, baseDelay));
+      const pct = Math.round(eased * 100);
+      setProgress(pct);
 
-      // Phase 2: Gathering projects (Book silhouettes)
-      setPhase(2);
-      setStatusText(messages[2]);
-      await new Promise(r => setTimeout(r, baseDelay));
-
-      // Phase 3: Waking systems (Light sweep)
-      setPhase(3);
-      setStatusText(messages[3]);
-      await new Promise(r => setTimeout(r, baseDelay));
-
-      // Phase 4: Ready
-      setPhase(4);
-      setStatusText(messages[4]);
-      await new Promise(r => setTimeout(r, 400));
-
-      // Exit transition
-      setExiting(true);
-      
-      // Wait for exit animation to finish before unmounting
-      await new Promise(r => setTimeout(r, prefersReducedMotion ? 300 : 700));
-      onComplete();
+      if (raw < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        exitTimer = window.setTimeout(() => {
+          setExiting(true);
+          completeTimer = window.setTimeout(() => {
+            onComplete();
+          }, prefersReducedMotion ? 200 : 580);
+        }, 120);
+      }
     };
 
-    sequence();
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (exitTimer) clearTimeout(exitTimer);
+      if (completeTimer) clearTimeout(completeTimer);
+    };
   }, [onComplete]);
 
+  // Progressive reveal percentage for the cursive stroke layers
+  const revealPct = Math.min(100, progress * 1.06);
+  const goldLeadPct = Math.min(100, progress * 1.18);
+
   return (
-    <div className={`loader-container ${exiting ? 'is-exiting' : ''}`}>
-      
-      {/* Background Starfield */}
-      <div className={`loader-stars ${phase >= 1 ? 'is-visible' : ''}`}></div>
-
-      {/* Book Silhouettes */}
-      <div className={`loader-books ${phase >= 2 ? 'is-visible' : ''}`}>
-        <div className="book book-1"></div>
-        <div className="book book-2"></div>
-        <div className="book book-3"></div>
-        <div className="book book-4"></div>
+    <div className={`spylt-loader ${exiting ? 'is-exiting' : ''}`} aria-label="Loading portfolio">
+      {/* Small Pop & Disappear Boxes */}
+      <div className="spylt-pop-boxes" aria-hidden="true">
+        {POP_BOXES.map((box, idx) => (
+          <span
+            key={idx}
+            className={`spylt-pop-box spylt-pop-box--${box.tone}`}
+            style={{
+              top: box.top,
+              left: box.left,
+              width: `${box.size}px`,
+              height: `${box.size}px`,
+              animationDelay: box.delay,
+              animationDuration: box.duration,
+            }}
+          />
+        ))}
       </div>
 
-      {/* Light Sweep */}
-      <div className={`loader-light-sweep ${phase >= 3 ? 'is-sweeping' : ''}`}></div>
+      {/* Centerpiece Cursive Wordmark */}
+      <div className="spylt-center">
+        <div className="spylt-wordmark-wrap">
+          {/* Ghost / subtle guide */}
+          <span className="spylt-wordmark spylt-wordmark-ghost" aria-hidden="true">
+            Litto.dev
+          </span>
 
-      {/* Main Content */}
-      <div className="loader-content">
-        <div className="loader-brand-wrapper">
-           {/* Circular Ring Indicator */}
-          <div className={`loader-ring ${phase === 4 ? 'is-complete' : ''}`}></div>
-          <h1 className="loader-brand">Litto.dev</h1>
-        </div>
-        
-        <div className="loader-title">OPENING THE LAB</div>
+          {/* Warm caramel/gold leading stroke layer */}
+          <span
+            className="spylt-wordmark spylt-wordmark-gold"
+            aria-hidden="true"
+            style={{
+              clipPath: `inset(0 ${100 - goldLeadPct}% 0 0)`,
+            }}
+          >
+            Litto.dev
+          </span>
 
-        {/* Liquid Glass Status */}
-        <div className="loader-status-pill liquid-glass-pill">
-          <span className="pulse-dot-small"></span>
-          <span className="status-text">{statusText}</span>
+          {/* Crisp cream foreground layer */}
+          <h1
+            className="spylt-wordmark spylt-wordmark-cream"
+            style={{
+              clipPath: `inset(0 ${100 - revealPct}% 0 0)`,
+            }}
+          >
+            Litto.dev
+          </h1>
         </div>
       </div>
 
-      {/* Optional micro detail */}
-      <div className="loader-micro-detail">
-        LITTO.DEV<br/>BUILD 2026
+      {/* Bottom Band with Percentage & Progress Bar */}
+      <div className="spylt-bottom-band">
+        <div className="spylt-counter">
+          {progress} <span className="spylt-pct-sign">%</span>
+        </div>
+        <div className="spylt-bar-track">
+          <div
+            className="spylt-bar-fill"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
 
       <style>{`
-        .loader-container {
+        .spylt-loader {
           position: fixed;
           inset: 0;
-          background: #020810;
+          background: #3f2518;
           z-index: 99999;
           display: flex;
           flex-direction: column;
+          justify-content: space-between;
           align-items: center;
-          justify-content: center;
           overflow: hidden;
-          transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+          transform: translateY(0);
+          transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+          will-change: transform;
         }
 
-        .loader-container.is-exiting {
-          opacity: 0;
-          transform: scale(1.02);
+        .spylt-loader.is-exiting {
+          transform: translateY(-100%);
           pointer-events: none;
         }
 
-        .loader-container.is-exiting .loader-brand {
-          text-shadow: 0 0 20px rgba(255,255,255,0.8);
-          transform: scale(1.05);
-        }
-
-        .loader-container.is-exiting .loader-light-sweep {
-          opacity: 1;
-          background: radial-gradient(circle, rgba(79, 172, 254, 0.4) 0%, transparent 60%);
-          width: 200%;
-          height: 200%;
-          top: -50%;
-          left: -50%;
-        }
-
-        /* Stars */
-        .loader-stars {
+        .spylt-pop-boxes {
           position: absolute;
           inset: 0;
-          background-image: 
-            radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
-            radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,0.6), rgba(0,0,0,0)),
-            radial-gradient(1.5px 1.5px at 90px 40px, rgba(255,255,255,0.9), rgba(0,0,0,0)),
-            radial-gradient(2px 2px at 160px 120px, rgba(255,255,255,0.4), rgba(0,0,0,0));
-          background-size: 200px 200px;
-          opacity: 0;
-          transition: opacity 2s ease;
-        }
-        
-        .loader-stars.is-visible {
-          opacity: 0.4;
-        }
-
-        /* Books Silhouettes */
-        .loader-books {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          height: 40vh;
-          display: flex;
-          justify-content: center;
-          align-items: flex-end;
-          gap: 1rem;
-          opacity: 0;
-          transition: opacity 1.5s ease;
           pointer-events: none;
-          mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
-          -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
+          z-index: 1;
         }
 
-        .loader-books.is-visible {
-          opacity: 0.15;
-        }
-
-        .book {
-          background: linear-gradient(to top, rgba(79, 172, 254, 0.2), transparent);
-          border-left: 1px solid rgba(255,255,255,0.05);
-          border-top: 1px solid rgba(255,255,255,0.05);
-          border-right: 1px solid rgba(255,255,255,0.02);
-          border-top-left-radius: 4px;
-          border-top-right-radius: 4px;
-        }
-
-        .book-1 { width: 40px; height: 120px; transform: rotate(-5deg); transform-origin: bottom right; }
-        .book-2 { width: 50px; height: 160px; }
-        .book-3 { width: 35px; height: 140px; }
-        .book-4 { width: 60px; height: 150px; transform: rotate(3deg); transform-origin: bottom left; }
-
-        /* Light Sweep */
-        .loader-light-sweep {
+        .spylt-pop-box {
           position: absolute;
-          top: 0;
-          bottom: 0;
-          width: 1px;
-          left: -10%;
-          background: linear-gradient(to bottom, transparent, rgba(79, 172, 254, 0.8), transparent);
-          box-shadow: 0 0 20px 5px rgba(79, 172, 254, 0.4);
+          border-radius: 5px;
           opacity: 0;
-          pointer-events: none;
-          transition: width 0.8s ease, height 0.8s ease, top 0.8s ease, left 0.8s ease, background 0.8s ease;
+          animation-name: boxPopDisappear;
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+          animation-iteration-count: infinite;
+          will-change: transform, opacity;
         }
 
-        .loader-light-sweep.is-sweeping {
-          animation: sweep 1.5s ease-in-out forwards;
+        .spylt-pop-box--gold {
+          background: #d99b43;
+          box-shadow: 0 4px 14px rgba(217, 155, 67, 0.35);
         }
 
-        @keyframes sweep {
-          0% { left: -10%; opacity: 0; }
-          10% { opacity: 1; }
-          90% { opacity: 1; }
-          100% { left: 110%; opacity: 0; }
+        .spylt-pop-box--cream {
+          background: #f6ece0;
+          box-shadow: 0 4px 14px rgba(246, 236, 224, 0.25);
         }
 
-        /* Content */
-        .loader-content {
+        .spylt-pop-box--outline {
+          background: rgba(246, 236, 224, 0.08);
+          border: 1.5px solid rgba(246, 236, 224, 0.55);
+        }
+
+        @keyframes boxPopDisappear {
+          0% {
+            opacity: 0;
+            transform: scale(0) rotate(-14deg);
+          }
+          28% {
+            opacity: 1;
+            transform: scale(1.2) rotate(4deg);
+          }
+          50% {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+          }
+          78% {
+            opacity: 0.85;
+            transform: scale(1.06) rotate(8deg);
+          }
+          100% {
+            opacity: 0;
+            transform: scale(0) rotate(18deg);
+          }
+        }
+
+        .spylt-center {
+          flex: 1;
           display: flex;
-          flex-direction: column;
-          align-items: center;
-          position: relative;
-          z-index: 10;
-        }
-
-        .loader-brand-wrapper {
-          position: relative;
-          display: inline-flex;
           align-items: center;
           justify-content: center;
+          width: 100%;
           padding: 2rem;
         }
 
-        .loader-ring {
+        .spylt-wordmark-wrap {
+          position: relative;
+          display: inline-block;
+          transform: rotate(-4deg);
+          user-select: none;
+        }
+
+        .spylt-wordmark {
+          font-family: var(--font-cursive);
+          font-size: clamp(4.2rem, 12vw, 8.5rem);
+          font-weight: 400;
+          line-height: 1.15;
+          letter-spacing: 0.01em;
+          margin: 0;
+          padding: 0.15em 0.25em;
+          display: block;
+          white-space: nowrap;
+        }
+
+        .spylt-wordmark-ghost {
+          color: rgba(246, 236, 224, 0.05);
+        }
+
+        .spylt-wordmark-gold {
           position: absolute;
           inset: 0;
-          border-radius: 50%;
-          border: 1px solid rgba(79, 172, 254, 0.1);
-          border-top-color: rgba(79, 172, 254, 0.8);
-          animation: spin 3s linear infinite;
-          opacity: 0.5;
-          transition: border-color 0.5s ease, opacity 0.5s ease, box-shadow 0.5s ease;
+          color: #d99b43;
+          pointer-events: none;
         }
 
-        .loader-ring.is-complete {
-          border-color: rgba(79, 172, 254, 0.8);
-          opacity: 1;
-          box-shadow: 0 0 15px rgba(79, 172, 254, 0.3), inset 0 0 15px rgba(79, 172, 254, 0.3);
-          animation-play-state: paused;
-          transform: rotate(0deg);
-        }
-
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-
-        .loader-brand {
-          font-family: 'Instrument Serif', serif;
-          font-size: 2.5rem;
-          color: #fff;
-          margin: 0;
-          letter-spacing: -0.02em;
-          transition: text-shadow 0.5s ease, transform 0.5s ease;
-        }
-
-        .loader-title {
-          font-size: 0.75rem;
-          letter-spacing: 0.3em;
-          color: rgba(255,255,255,0.5);
-          margin-top: 1rem;
-          margin-bottom: 3rem;
-        }
-
-        /* Liquid Glass Pill */
-        .liquid-glass-pill {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 0.6rem 1.2rem;
-          border-radius: 9999px;
-          background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          border: 1px solid rgba(255,255,255,0.15);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 12px rgba(0,0,0,0.2);
-        }
-
-        .pulse-dot-small {
-          width: 6px;
-          height: 6px;
-          background: #4facfe;
-          border-radius: 50%;
-          box-shadow: 0 0 6px #4facfe;
-        }
-
-        .status-text {
-          font-size: 0.75rem;
-          color: rgba(255,255,255,0.8);
-          font-family: monospace;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
-
-        /* Micro detail */
-        .loader-micro-detail {
+        .spylt-wordmark-cream {
           position: absolute;
-          bottom: 1.5rem;
-          right: 2rem;
-          font-family: monospace;
-          font-size: 0.65rem;
-          color: rgba(255,255,255,0.2);
-          text-align: right;
-          letter-spacing: 0.1em;
-          line-height: 1.4;
+          inset: 0;
+          color: #f6ece0;
         }
 
-        /* Reduced Motion */
+        /* Bottom band matching the reference video */
+        .spylt-bottom-band {
+          width: 100%;
+          background: rgba(255, 255, 255, 0.04);
+          padding: 2.25rem 1.5rem 2.75rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 0.65rem;
+        }
+
+        .spylt-counter {
+          font-family: var(--font-display);
+          font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+          font-weight: 600;
+          color: #f6ece0;
+          letter-spacing: 0.04em;
+          font-variant-numeric: tabular-nums;
+          line-height: 1;
+        }
+
+        .spylt-pct-sign {
+          font-size: 0.9em;
+          opacity: 0.92;
+        }
+
+        .spylt-bar-track {
+          width: min(200px, 55vw);
+          height: 3px;
+          border-radius: 9999px;
+          background: rgba(246, 236, 224, 0.22);
+          overflow: hidden;
+        }
+
+        .spylt-bar-fill {
+          height: 100%;
+          background: #f6ece0;
+          border-radius: 9999px;
+          transition: width 0.04s linear;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .loader-container {
-            transition: opacity 0.5s ease;
+          .spylt-loader {
+            transition: opacity 0.35s ease;
           }
-          .loader-container.is-exiting {
+          .spylt-loader.is-exiting {
             transform: none;
+            opacity: 0;
           }
-          .loader-container.is-exiting .loader-brand {
-            transform: none;
-          }
-          .loader-ring {
+          .spylt-pop-box {
             animation: none;
-            border-color: rgba(79, 172, 254, 0.4);
-          }
-          .loader-light-sweep {
-            display: none;
-          }
-          .loader-stars, .loader-books {
-            transition: none;
-          }
-        }
-
-        @media (max-width: 768px) {
-          .loader-brand {
-            font-size: 2rem;
-          }
-          .loader-title {
-            font-size: 0.65rem;
-          }
-          .liquid-glass-pill {
-            padding: 0.5rem 1rem;
-          }
-          .status-text {
-            font-size: 0.65rem;
-          }
-          .loader-books {
-            height: 30vh;
-          }
-          .loader-micro-detail {
             display: none;
           }
         }

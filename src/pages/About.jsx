@@ -5,6 +5,7 @@ import useMediaQuery, { ENHANCED_UI_QUERY } from '../hooks/useMediaQuery';
 import Navbar from '../components/Navbar';
 import { skills } from '../data/skills';
 import { journey } from '../data/experience';
+import Seo from '../components/Seo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,7 +32,12 @@ const About = () => {
     }, [canUseDesktopEffects]);
 
     return (
-        <div className="page-wrapper" style={{ minHeight: '100vh', background: 'var(--background)' }}>
+        <div className="page-wrapper" style={{ minHeight: '100vh', background: 'transparent' }}>
+            <Seo
+                title="About — Litto.dev | Computer Science Engineer & Co-Founder"
+                description="Learn about Litto Biju Pappachan — Computer Science Engineering student, technical stack, engineering journey, and contact details."
+                path="/about"
+            />
             <Navbar />
             
             <section className="about-section" ref={sectionRef}>
@@ -122,7 +128,7 @@ const About = () => {
                     <div className="contact-links">
                         <a href="https://github.com/moonnight1975" target="_blank" rel="noreferrer" className="hero-cta-secondary">GitHub</a>
                         <a href="https://linkedin.com/in/litto-biju-pappachan-081079289" target="_blank" rel="noreferrer" className="hero-cta-secondary">LinkedIn</a>
-                        <a href="mailto:pappachanlitto@gmail.com" className="hero-cta-btn">Email Me</a>
+                        <a href="mailto:sibijacob69@gmail.com" className="hero-cta-btn">Email Me</a>
                     </div>
                 </div>
             </section>
@@ -131,7 +137,7 @@ const About = () => {
                 <div className="footer-content">
                     <div className="footer-brand">Litto.dev</div>
                     <div className="footer-tagline">Built with curiosity & too much coffee ☕</div>
-                    <div className="footer-copyright">© 2026 Litto Biju Pappachan</div>
+                    <div className="footer-copyright">© 2027 Litto Biju Pappachan</div>
                 </div>
             </footer>
 
@@ -162,7 +168,7 @@ const About = () => {
                 .section-subtitle {
                     font-size: 2rem;
                     font-family: var(--font-display);
-                    color: #fff;
+                    color: var(--text-main);
                     margin-bottom: 2rem;
                 }
                 .about-grid {
@@ -182,7 +188,7 @@ const About = () => {
                     gap: 2rem;
                 }
                 .skill-category h3 {
-                    color: #4facfe;
+                    color: #9a6f29;
                     font-size: 1rem;
                     margin-bottom: 1rem;
                     text-transform: uppercase;
@@ -194,18 +200,18 @@ const About = () => {
                     gap: 0.75rem;
                 }
                 .skill-tag {
-                    background: rgba(255,255,255,0.05);
-                    border: 1px solid rgba(255,255,255,0.1);
+                    background: rgba(255, 252, 246, 0.75);
+                    border: 1px solid rgba(140, 112, 74, 0.2);
                     padding: 0.5rem 1rem;
                     border-radius: 9999px;
                     font-size: 0.9rem;
-                    color: #fff;
+                    color: var(--text-main);
                 }
                 .timeline-container {
                     display: flex;
                     flex-direction: column;
                     gap: 2rem;
-                    border-left: 2px solid rgba(255,255,255,0.1);
+                    border-left: 2px solid rgba(166, 124, 55, 0.28);
                     padding-left: 2rem;
                     margin-left: 1rem;
                 }
@@ -218,18 +224,18 @@ const About = () => {
                     top: 0.25rem;
                     width: 12px;
                     height: 12px;
-                    background: #4facfe;
+                    background: #a67c37;
                     border-radius: 50%;
-                    box-shadow: 0 0 10px rgba(79,172,254,0.5);
+                    box-shadow: 0 0 10px rgba(166, 124, 55, 0.45);
                 }
                 .timeline-year {
                     font-family: monospace;
-                    color: #4facfe;
+                    color: #9a6f29;
                     font-size: 0.9rem;
                     margin-bottom: 0.5rem;
                 }
                 .timeline-title {
-                    color: #fff;
+                    color: var(--text-main);
                     font-size: 1.25rem;
                     font-weight: 500;
                     margin-bottom: 0.5rem;
@@ -253,7 +259,7 @@ const About = () => {
                     flex-wrap: wrap;
                 }
                 .footer {
-                    border-top: 1px solid rgba(255,255,255,0.1);
+                    border-top: 1px solid rgba(140, 112, 74, 0.16);
                     padding: 3rem 1.5rem;
                     margin-top: 4rem;
                     text-align: center;
@@ -263,19 +269,19 @@ const About = () => {
                     margin: 0 auto;
                     display: flex;
                     flex-direction: column;
-                    gap: 1rem;
+                    gap: 0.75rem;
                 }
                 .footer-brand {
-                    font-family: var(--font-display);
-                    font-size: 1.5rem;
-                    color: #fff;
+                    font-family: var(--font-cursive);
+                    font-size: 2.1rem;
+                    color: var(--text-main);
                 }
                 .footer-tagline {
-                    color: hsl(var(--muted-foreground));
+                    color: var(--text-muted);
                     font-size: 0.9rem;
                 }
                 .footer-copyright {
-                    color: rgba(255,255,255,0.3);
+                    color: #8b7e70;
                     font-size: 0.8rem;
                 }
             `}</style>

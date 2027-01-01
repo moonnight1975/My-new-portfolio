@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
+
+const MiniGameModal = lazy(() => import('./MiniGameModal'));
 
 const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Projects', to: '/projects' },
-  { label: 'Lab', to: '/lab' },
   { label: 'Experience', to: '/experience' },
   { label: 'Certificates', to: '/certificates' },
   { label: 'About', to: '/about' },
@@ -13,17 +15,59 @@ const navLinks = [
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [hoveredPath, setHoveredPath] = useState(null);
+  const [isGameOpen, setIsGameOpen] = useState(false);
+  const brandClickCountRef = useRef(0);
+  const brandClickTimerRef = useRef(null);
+  const location = useLocation();
 
   const handleMenuClose = () => setIsMenuOpen(false);
 
+  const handleBrandClick = (e) => {
+    brandClickCountRef.current += 1;
+    if (brandClickTimerRef.current) {
+      window.clearTimeout(brandClickTimerRef.current);
+    }
+
+    if (brandClickCountRef.current >= 3) {
+      e.preventDefault();
+      brandClickCountRef.current = 0;
+      setIsGameOpen(true);
+      return;
+    }
+
+    brandClickTimerRef.current = window.setTimeout(() => {
+      brandClickCountRef.current = 0;
+    }, 1200);
+  };
+
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    let rafId = 0;
+
+    const updateScroll = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setIsScrolled(y > 20);
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
     };
 
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateScroll);
+      }
+    };
+
+    updateScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [location.pathname]);
+
+  const activeOrHoveredPath = hoveredPath ?? location.pathname;
 
   return (
     <nav
@@ -31,40 +75,85 @@ const Navbar = () => {
       aria-label="Primary"
     >
       <div className="nav-shell glass-nav">
-        <div className="glass-nav-highlight"></div>
-        <Link
-          to="/"
-          aria-label="Litto.dev home"
-          className="nav-brand"
-        >
-          Litto.dev
-        </Link>
+        <div className="glass-nav-highlight" />
 
-        <ul className="nav-links-desktop">
-          {navLinks.map(({ label, to }) => (
-            <li key={label}>
-              <NavLink
-                to={to}
-                end={to === '/'}
-                className={({ isActive }) =>
-                  `velorah-nav-link${isActive ? ' is-active' : ''}`
-                }
+        {/* Interactive Scroll Progress Line */}
+        <div
+          className="nav-scroll-progress"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+          aria-hidden="true"
+        />
+
+        <Motion.div
+          whileHover={{ scale: 1.05, y: -1 }}
+          whileTap={{ scale: 0.96 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+          style={{ position: 'relative', zIndex: 2 }}
+        >
+          <Link
+            to="/"
+            aria-label="Litto.dev home"
+            className="nav-brand"
+            onClick={handleBrandClick}
+          >
+            Litto.dev
+          </Link>
+        </Motion.div>
+
+        <ul
+          className="nav-links-desktop"
+          onMouseLeave={() => setHoveredPath(null)}
+        >
+          {navLinks.map(({ label, to }) => {
+            const isHighlighted =
+              to === '/'
+                ? activeOrHoveredPath === '/'
+                : activeOrHoveredPath.startsWith(to);
+
+            return (
+              <li
+                key={label}
+                className="nav-link-item"
+                onMouseEnter={() => setHoveredPath(to)}
               >
-                {label}
-              </NavLink>
-            </li>
-          ))}
+                <NavLink
+                  to={to}
+                  end={to === '/'}
+                  className={({ isActive }) =>
+                    `velorah-nav-link${isActive ? ' is-active' : ''}`
+                  }
+                >
+                  {isHighlighted && (
+                    <Motion.span
+                      layoutId="nav-sliding-pill"
+                      className="nav-sliding-pill"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
+                  <span className="nav-link-label">{label}</span>
+                </NavLink>
+              </li>
+            );
+          })}
         </ul>
 
         <div className="nav-resume-wrapper">
-          <a
+          <Motion.a
             href="/resume.pdf"
             target="_blank"
             rel="noreferrer"
             className="nav-resume-btn"
+            whileHover={{ scale: 1.04, y: -1 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 22 }}
           >
-            View Resume ↗
-          </a>
+            <span>View Resume</span>
+            <span className="resume-arrow" aria-hidden="true">↗</span>
+          </Motion.a>
         </div>
 
         <button
@@ -81,42 +170,55 @@ const Navbar = () => {
         </button>
       </div>
 
-      <div
-        id="mobile-nav-panel"
-        className={`nav-mobile-panel ${isMenuOpen ? 'is-open' : ''}`}
-      >
-        <div className="nav-mobile-panel-inner">
-          <ul className="nav-mobile-list">
-            {navLinks.map(({ label, to }) => (
-              <li key={label}>
-                <NavLink
-                  to={to}
-                  end={to === '/'}
-                  className={({ isActive }) =>
-                    `nav-mobile-link${isActive ? ' is-active' : ''}`
-                  }
-                  onClick={handleMenuClose}
-                >
-                  {label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noreferrer"
-            className="nav-mobile-contact"
-            onClick={handleMenuClose}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <Motion.div
+            id="mobile-nav-panel"
+            className="nav-mobile-panel is-open"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
-            View Resume ↗
-          </a>
-        </div>
-      </div>
+            <div className="nav-mobile-panel-inner">
+              <ul className="nav-mobile-list">
+                {navLinks.map(({ label, to }) => (
+                  <li key={label}>
+                    <NavLink
+                      to={to}
+                      end={to === '/'}
+                      className={({ isActive }) =>
+                        `nav-mobile-link${isActive ? ' is-active' : ''}`
+                      }
+                      onClick={handleMenuClose}
+                    >
+                      {label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="nav-mobile-contact"
+                onClick={handleMenuClose}
+              >
+                View Resume ↗
+              </a>
+            </div>
+          </Motion.div>
+        )}
+      </AnimatePresence>
+
+      {isGameOpen && (
+        <Suspense fallback={null}>
+          <MiniGameModal onClose={() => setIsGameOpen(false)} />
+        </Suspense>
+      )}
 
       <style>{`
-        /* Custom animation to preserve translateX */
         @keyframes nav-fade-rise {
           from {
             opacity: 0;
@@ -128,7 +230,6 @@ const Navbar = () => {
           }
         }
 
-        /* Wrapper to center the floating nav */
         .nav-wrapper {
           position: fixed;
           top: 22px;
@@ -150,7 +251,6 @@ const Navbar = () => {
           top: 14px;
         }
 
-        /* The Liquid Glass Container */
         .glass-nav {
           position: relative;
           width: 100%;
@@ -158,101 +258,120 @@ const Navbar = () => {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 0.75rem 1.25rem 0.75rem 1.5rem;
+          padding: 0.7rem 1.2rem 0.7rem 1.5rem;
           border-radius: 30px;
-          
-          /* Very subtle tint */
+          overflow: hidden;
           background: linear-gradient(
             180deg,
-            rgba(255, 255, 255, 0.05) 0%,
-            rgba(10, 20, 40, 0.15) 100%
+            rgba(255, 252, 246, 0.82) 0%,
+            rgba(247, 241, 231, 0.75) 100%
           );
-          
-          /* Strong blur for refraction */
-          backdrop-filter: blur(24px) saturate(1.2);
-          -webkit-backdrop-filter: blur(24px) saturate(1.2);
-          
-          /* Thin border with varied opacity */
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          border-bottom-color: rgba(255, 255, 255, 0.05);
-          
-          /* Soft, expansive shadow for floating effect */
-          box-shadow: 
-            0 12px 32px rgba(0, 0, 0, 0.25),
-            0 2px 8px rgba(0, 0, 0, 0.1);
-            
+          backdrop-filter: blur(22px) saturate(1.15);
+          -webkit-backdrop-filter: blur(22px) saturate(1.15);
+          border: 1px solid rgba(140, 112, 74, 0.2);
+          box-shadow:
+            0 10px 30px rgba(46, 36, 24, 0.07),
+            0 2px 8px rgba(46, 36, 24, 0.04);
           transition: background 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease;
         }
 
         .is-scrolled .glass-nav {
           background: linear-gradient(
             180deg,
-            rgba(10, 20, 30, 0.25) 0%,
-            rgba(5, 10, 15, 0.4) 100%
+            rgba(255, 252, 246, 0.94) 0%,
+            rgba(245, 238, 226, 0.9) 100%
           );
-          backdrop-filter: blur(32px) saturate(1.1);
-          -webkit-backdrop-filter: blur(32px) saturate(1.1);
-          box-shadow: 
-            0 16px 40px rgba(0, 0, 0, 0.4),
-            0 4px 12px rgba(0, 0, 0, 0.2);
+          box-shadow:
+            0 14px 36px rgba(46, 36, 24, 0.1),
+            0 4px 12px rgba(46, 36, 24, 0.05);
         }
 
-        /* Internal Highlight */
         .glass-nav-highlight {
           position: absolute;
           inset: 0;
           border-radius: inherit;
           pointer-events: none;
-          box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+          box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
           z-index: 0;
         }
 
-        /* Brand */
+        .nav-scroll-progress {
+          position: absolute;
+          left: 24px;
+          right: 24px;
+          bottom: 0;
+          height: 2px;
+          background: linear-gradient(90deg, #a67c37, #d4af6a, #8c6424);
+          transform-origin: left center;
+          transition: transform 0.1s linear;
+          opacity: 0.75;
+          pointer-events: none;
+          z-index: 2;
+        }
+
         .nav-brand {
-          font-family: 'Instrument Serif', serif;
-          font-size: 1.5rem;
-          letter-spacing: -0.01em;
-          color: #fff;
+          font-family: var(--font-cursive);
+          font-size: 1.95rem;
+          color: #241f1b;
           text-decoration: none;
           line-height: 1;
           position: relative;
           z-index: 1;
+          padding-right: 0.25rem;
+          display: inline-block;
+          transition: color 0.25s ease;
         }
 
-        /* Desktop Links */
+        .nav-brand:hover {
+          color: #9a6f29;
+        }
+
         .nav-links-desktop {
           display: flex;
-          gap: 0.25rem;
+          gap: 0.2rem;
           list-style: none;
           align-items: center;
           position: relative;
           z-index: 1;
         }
 
-        .velorah-nav-link {
-          font-size: 0.85rem;
-          font-weight: 500;
-          text-decoration: none;
-          color: rgba(255, 255, 255, 0.75);
-          padding: 0.45rem 1rem;
-          border-radius: 9999px;
-          transition: all 0.3s ease;
+        .nav-link-item {
           position: relative;
         }
 
-        .velorah-nav-link:hover {
-          color: #fff;
-          transform: translateY(-1px);
+        .velorah-nav-link {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          font-size: 0.86rem;
+          font-weight: 500;
+          text-decoration: none;
+          color: #6b6156;
+          padding: 0.5rem 1.05rem;
+          border-radius: 9999px;
+          transition: color 0.25s ease;
         }
 
+        .velorah-nav-link:hover,
         .velorah-nav-link.is-active {
-          color: #fff;
-          background: rgba(255, 255, 255, 0.08);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+          color: #241f1b;
         }
 
-        /* Actions */
+        .nav-sliding-pill {
+          position: absolute;
+          inset: 0;
+          border-radius: 9999px;
+          background: rgba(166, 124, 55, 0.14);
+          border: 1px solid rgba(166, 124, 55, 0.28);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+          z-index: 0;
+        }
+
+        .nav-link-label {
+          position: relative;
+          z-index: 1;
+        }
+
         .nav-resume-wrapper {
           display: flex;
           align-items: center;
@@ -265,25 +384,36 @@ const Navbar = () => {
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 0.35rem;
           border-radius: 9999px;
-          padding: 0.5rem 1.25rem;
+          padding: 0.52rem 1.25rem;
           font-size: 0.85rem;
           font-weight: 500;
-          color: #fff;
+          color: #fffcf6;
           text-decoration: none;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.15);
-          transition: all 0.3s ease;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+          background: #241f1b;
+          border: 1px solid #241f1b;
+          transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+          box-shadow: 0 4px 12px rgba(36, 31, 27, 0.12);
+          position: relative;
+          overflow: hidden;
         }
 
         .nav-resume-btn:hover {
-          background: rgba(255, 255, 255, 0.12);
-          border-color: rgba(255, 255, 255, 0.25);
-          transform: translateY(-1px);
+          background: #a67c37;
+          border-color: #a67c37;
+          box-shadow: 0 8px 20px rgba(166, 124, 55, 0.28);
         }
 
-        /* Mobile Toggle */
+        .resume-arrow {
+          display: inline-block;
+          transition: transform 0.25s ease;
+        }
+
+        .nav-resume-btn:hover .resume-arrow {
+          transform: translate(2px, -2px);
+        }
+
         .nav-menu-toggle {
           display: none;
           width: 2.5rem;
@@ -292,8 +422,8 @@ const Navbar = () => {
           align-items: center;
           justify-content: center;
           gap: 4px;
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          background: rgba(166, 124, 55, 0.08);
+          border: 1px solid rgba(140, 112, 74, 0.2);
           cursor: pointer;
           flex-direction: column;
           position: relative;
@@ -302,13 +432,13 @@ const Navbar = () => {
         }
 
         .nav-menu-toggle:hover {
-          background: rgba(255, 255, 255, 0.1);
+          background: rgba(166, 124, 55, 0.16);
         }
 
         .nav-menu-toggle span {
           width: 1.2rem;
           height: 1.5px;
-          background: #fff;
+          background: #241f1b;
           border-radius: 2px;
           transition: all 0.3s ease;
         }
@@ -325,7 +455,6 @@ const Navbar = () => {
           transform: translateY(-5.5px) rotate(-45deg);
         }
 
-        /* Mobile Panel */
         .nav-mobile-panel {
           position: absolute;
           top: calc(100% + 8px);
@@ -341,6 +470,11 @@ const Navbar = () => {
         }
 
         @media (max-width: 900px) {
+          .glass-nav {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+          }
+
           .nav-links-desktop,
           .nav-resume-wrapper {
             display: none;
@@ -351,32 +485,18 @@ const Navbar = () => {
           }
 
           .nav-mobile-panel {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.3s ease, opacity 0.3s ease;
-            opacity: 0;
-            pointer-events: none;
-          }
-
-          .nav-mobile-panel.is-open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-            pointer-events: auto;
+            display: block;
           }
 
           .nav-mobile-panel-inner {
             overflow: hidden;
-            background: linear-gradient(
-              180deg,
-              rgba(10, 20, 30, 0.6) 0%,
-              rgba(5, 10, 15, 0.8) 100%
-            );
-            backdrop-filter: blur(24px) saturate(1.2);
-            -webkit-backdrop-filter: blur(24px) saturate(1.2);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(252, 248, 240, 0.96);
+            backdrop-filter: blur(24px) saturate(1.15);
+            -webkit-backdrop-filter: blur(24px) saturate(1.15);
+            border: 1px solid rgba(140, 112, 74, 0.22);
             border-radius: 24px;
             padding: 0.5rem;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 16px 40px rgba(46, 36, 24, 0.12);
           }
 
           .nav-mobile-list {
@@ -395,7 +515,7 @@ const Navbar = () => {
             padding: 1rem 1.25rem;
             border-radius: 16px;
             text-decoration: none;
-            color: rgba(255, 255, 255, 0.75);
+            color: #6b6156;
             font-size: 0.95rem;
             font-weight: 500;
             background: transparent;
@@ -405,13 +525,14 @@ const Navbar = () => {
           .nav-mobile-link.is-active,
           .nav-mobile-link:hover,
           .nav-mobile-contact:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.08);
+            color: #241f1b;
+            background: rgba(166, 124, 55, 0.12);
           }
 
           .nav-mobile-contact {
             text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #241f1b;
+            border: 1px solid rgba(140, 112, 74, 0.22);
           }
         }
 
@@ -420,7 +541,6 @@ const Navbar = () => {
             width: calc(100vw - 28px);
           }
         }
-
       `}</style>
     </nav>
   );

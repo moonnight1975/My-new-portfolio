@@ -5,6 +5,7 @@ import useMediaQuery, { ENHANCED_UI_QUERY } from '../hooks/useMediaQuery';
 import Navbar from '../components/Navbar';
 import { projects } from '../data/projects';
 import ProjectModal from '../components/ProjectModal';
+import Seo from '../components/Seo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,7 +55,12 @@ const Project = () => {
     }, [canUseDesktopEffects, activeFilter]);
 
     return (
-        <div className="page-wrapper" style={{ minHeight: '100vh', background: 'var(--background)' }}>
+        <div className="page-wrapper" style={{ minHeight: '100vh', background: 'transparent' }}>
+            <Seo
+                title="Projects — Litto.dev | AI/ML, Full Stack & AR/VR"
+                description="Explore software, AI/ML, computer vision, and AR/VR projects built by Litto Biju Pappachan including TrustLens, AR Book, and Health Assist Avatar."
+                path="/projects"
+            />
             <Navbar />
             
             <section className="projects-section">
@@ -153,9 +159,9 @@ const Project = () => {
                     margin-bottom: 3rem;
                 }
                 .filter-btn {
-                    background: rgba(255,255,255,0.05);
-                    border: 1px solid rgba(255,255,255,0.1);
-                    color: hsl(var(--muted-foreground));
+                    background: rgba(255, 252, 246, 0.7);
+                    border: 1px solid rgba(140, 112, 74, 0.2);
+                    color: var(--text-muted);
                     padding: 0.5rem 1.25rem;
                     border-radius: 9999px;
                     font-size: 0.9rem;
@@ -163,13 +169,14 @@ const Project = () => {
                     transition: all 0.2s;
                 }
                 .filter-btn:hover {
-                    color: #fff;
-                    background: rgba(255,255,255,0.1);
+                    color: var(--text-main);
+                    background: rgba(255, 252, 246, 0.95);
+                    border-color: rgba(166, 124, 55, 0.45);
                 }
                 .filter-btn.active {
-                    background: #4facfe;
-                    color: #000;
-                    border-color: #4facfe;
+                    background: #241f1b;
+                    color: #fffcf6;
+                    border-color: #241f1b;
                     font-weight: 500;
                 }
                 .projects-grid {
@@ -201,23 +208,24 @@ const Project = () => {
                 }
                 .project-category {
                     font-size: 0.75rem;
-                    color: #4facfe;
+                    color: #9a6f29;
                     text-transform: uppercase;
                     letter-spacing: 0.05em;
                     font-weight: 600;
                 }
                 .project-status-dot {
-                    color: #4facfe;
+                    color: #a67c37;
                     font-size: 0.8rem;
                 }
                 .project-title {
-                    font-size: 1.5rem;
-                    color: #fff;
+                    font-family: var(--font-display);
+                    font-size: 1.6rem;
+                    color: var(--text-main);
                     margin-bottom: 0.75rem;
                     font-weight: 600;
                 }
                 .project-description {
-                    color: hsl(var(--muted-foreground));
+                    color: var(--text-muted);
                     font-size: 0.95rem;
                     line-height: 1.6;
                     margin-bottom: 1.5rem;
@@ -225,7 +233,7 @@ const Project = () => {
                 }
                 .v2-project-card .tech-line {
                     font-size: 0.8rem;
-                    color: rgba(255,255,255,0.5);
+                    color: #8b7e70;
                     font-family: monospace;
                     margin-bottom: 1.5rem;
                 }
@@ -235,28 +243,29 @@ const Project = () => {
                     align-items: center;
                     margin-top: auto;
                     padding-top: 1rem;
-                    border-top: 1px solid rgba(255,255,255,0.1);
+                    border-top: 1px solid rgba(140, 112, 74, 0.16);
                 }
                 .view-case-study {
                     font-size: 0.85rem;
-                    color: #fff;
+                    color: var(--text-main);
                     font-weight: 500;
-                    opacity: 0.7;
-                    transition: opacity 0.2s;
+                    opacity: 0.75;
+                    transition: opacity 0.2s, color 0.2s;
                 }
                 .v2-project-card:hover .view-case-study {
                     opacity: 1;
+                    color: #9a6f29;
                 }
                 .card-links {
                     display: flex;
                     gap: 0.75rem;
                 }
                 .icon-link {
-                    color: hsl(var(--muted-foreground));
+                    color: var(--text-muted);
                     transition: color 0.2s, transform 0.2s;
                 }
                 .icon-link:hover {
-                    color: #fff;
+                    color: #9a6f29;
                     transform: scale(1.1);
                 }
             `}</style>

@@ -56,7 +56,7 @@ const Cursor = () => {
         const onMouseEnter = (e) => {
             const target = e.target.closest("a, button, .btn, .feature-card, .glass-card, .card");
             if (target) {
-                gsap.to(cursor, { scale: 1.8, backgroundColor: "rgba(255, 255, 255, 0.1)", borderColor: "rgba(255, 255, 255, 0.8)", duration: 0.25, overwrite: "auto" });
+                gsap.to(cursor, { scale: 1.8, backgroundColor: "rgba(166, 124, 55, 0.12)", borderColor: "rgba(166, 124, 55, 0.9)", duration: 0.25, overwrite: "auto" });
                 gsap.to(cursorDot, { scale: 0.3, opacity: 0.5, duration: 0.25, overwrite: "auto" });
             }
         };
@@ -64,7 +64,7 @@ const Cursor = () => {
         const onMouseLeave = (e) => {
             const target = e.target.closest("a, button, .btn, .feature-card, .glass-card, .card");
             if (target) {
-                gsap.to(cursor, { scale: 1, backgroundColor: "transparent", borderColor: "rgba(79, 172, 254, 0.7)", duration: 0.25, overwrite: "auto" });
+                gsap.to(cursor, { scale: 1, backgroundColor: "transparent", borderColor: "rgba(166, 124, 55, 0.7)", duration: 0.25, overwrite: "auto" });
                 gsap.to(cursorDot, { scale: 1, opacity: 1, duration: 0.25, overwrite: "auto" });
             }
         };
@@ -87,8 +87,8 @@ const Cursor = () => {
         .cursor {
           width: 28px;
           height: 28px;
-          border: 1.5px solid rgba(79, 172, 254, 0.7);
-          box-shadow: 0 0 12px rgba(79, 172, 254, 0.3);
+          border: 1.5px solid rgba(166, 124, 55, 0.7);
+          box-shadow: 0 0 10px rgba(166, 124, 55, 0.2);
           border-radius: 50%;
           position: fixed;
           pointer-events: none;
@@ -101,8 +101,8 @@ const Cursor = () => {
         .cursor-dot {
           width: 6px;
           height: 6px;
-          background: #4facfe;
-          box-shadow: 0 0 8px #4facfe;
+          background: #a67c37;
+          box-shadow: 0 0 6px rgba(166, 124, 55, 0.5);
           border-radius: 50%;
           position: fixed;
           pointer-events: none;

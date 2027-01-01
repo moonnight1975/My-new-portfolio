@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import useMediaQuery, { ENHANCED_UI_QUERY } from '../hooks/useMediaQuery';
 import Navbar from '../components/Navbar';
 import { experiences } from '../data/experience';
+import Seo from '../components/Seo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,7 +31,12 @@ const Experience = () => {
     }, [canUseDesktopEffects]);
 
     return (
-        <div className="page-wrapper" style={{ minHeight: '100vh', background: 'var(--background)' }}>
+        <div className="page-wrapper" style={{ minHeight: '100vh', background: 'transparent' }}>
+            <Seo
+                title="Experience — Litto.dev | Internships & Engineering Roles"
+                description="Software engineering and computer vision internship experience of Litto Biju Pappachan, including YOLOvX deployment at Wiserli."
+                path="/experience"
+            />
             <Navbar />
             
             <section className="experience-section" ref={sectionRef}>
@@ -89,23 +95,23 @@ const Experience = () => {
                 }
                 .exp-company {
                     font-size: 2rem;
-                    color: #fff;
+                    color: var(--text-main);
                     font-family: var(--font-display);
                 }
                 .exp-date {
-                    color: #4facfe;
+                    color: #9a6f29;
                     font-size: 0.9rem;
                     font-weight: 500;
                     letter-spacing: 0.05em;
                 }
                 .exp-role {
                     font-size: 1.25rem;
-                    color: #fff;
+                    color: var(--text-main);
                     margin-bottom: 1.5rem;
                     font-weight: 500;
                 }
                 .exp-description {
-                    color: hsl(var(--muted-foreground));
+                    color: var(--text-muted);
                     line-height: 1.7;
                     margin-bottom: 2rem;
                     font-size: 1.05rem;
@@ -117,9 +123,9 @@ const Experience = () => {
                     margin-bottom: 2.5rem;
                 }
                 .tech-pill {
-                    background: rgba(255,255,255,0.05);
-                    border: 1px solid rgba(255,255,255,0.1);
-                    color: #fff;
+                    background: rgba(255, 252, 246, 0.75);
+                    border: 1px solid rgba(140, 112, 74, 0.2);
+                    color: var(--text-main);
                     padding: 0.4rem 1rem;
                     border-radius: 9999px;
                     font-size: 0.85rem;

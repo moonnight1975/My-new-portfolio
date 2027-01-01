@@ -104,9 +104,9 @@ const ProjectModal = ({ project, onClose }) => {
                 .modal-backdrop {
                     position: fixed;
                     inset: 0;
-                    background: rgba(2, 8, 16, 0.85);
-                    backdrop-filter: blur(12px);
-                    -webkit-backdrop-filter: blur(12px);
+                    background: rgba(36, 31, 27, 0.55);
+                    backdrop-filter: blur(10px);
+                    -webkit-backdrop-filter: blur(10px);
                     z-index: 9999;
                     display: flex;
                     align-items: center;
@@ -115,15 +115,15 @@ const ProjectModal = ({ project, onClose }) => {
                 }
 
                 .modal-content {
-                    background: #0d1526;
-                    border: 1px solid rgba(255,255,255,0.1);
+                    background: #faf6ee;
+                    border: 1px solid rgba(140, 112, 74, 0.22);
                     border-radius: 24px;
                     width: 100%;
                     max-width: 800px;
                     max-height: 90vh;
                     overflow-y: auto;
                     position: relative;
-                    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+                    box-shadow: 0 24px 80px rgba(36, 31, 27, 0.22);
                     display: flex;
                     flex-direction: column;
                 }
@@ -132,9 +132,9 @@ const ProjectModal = ({ project, onClose }) => {
                     position: absolute;
                     top: 1.5rem;
                     right: 1.5rem;
-                    background: rgba(255,255,255,0.1);
-                    border: none;
-                    color: #fff;
+                    background: rgba(166, 124, 55, 0.12);
+                    border: 1px solid rgba(140, 112, 74, 0.2);
+                    color: var(--text-main);
                     width: 36px;
                     height: 36px;
                     border-radius: 50%;
@@ -147,16 +147,16 @@ const ProjectModal = ({ project, onClose }) => {
                 }
 
                 .modal-close:hover {
-                    background: rgba(255,255,255,0.2);
+                    background: rgba(166, 124, 55, 0.24);
                 }
 
                 .modal-header {
                     padding: 2.5rem 2.5rem 1.5rem;
-                    border-bottom: 1px solid rgba(255,255,255,0.05);
+                    border-bottom: 1px solid rgba(140, 112, 74, 0.14);
                 }
 
                 .modal-category {
-                    color: #4facfe;
+                    color: #9a6f29;
                     font-size: 0.85rem;
                     font-weight: 600;
                     letter-spacing: 0.05em;
@@ -165,14 +165,14 @@ const ProjectModal = ({ project, onClose }) => {
 
                 .modal-title {
                     font-size: 2.25rem;
-                    color: #fff;
+                    color: var(--text-main);
                     margin: 0.5rem 0;
                     font-family: var(--font-display);
                 }
 
                 .modal-status {
                     font-size: 0.9rem;
-                    color: hsl(var(--muted-foreground));
+                    color: var(--text-muted);
                 }
 
                 .modal-body {
@@ -183,14 +183,15 @@ const ProjectModal = ({ project, onClose }) => {
                 }
 
                 .modal-section h3 {
-                    font-size: 1.25rem;
-                    color: #fff;
+                    font-family: var(--font-display);
+                    font-size: 1.4rem;
+                    color: var(--text-main);
                     margin-bottom: 0.75rem;
-                    font-weight: 500;
+                    font-weight: 600;
                 }
 
                 .modal-section p, .modal-section li {
-                    color: hsl(var(--muted-foreground));
+                    color: var(--text-muted);
                     line-height: 1.7;
                     font-size: 1rem;
                 }
@@ -202,7 +203,9 @@ const ProjectModal = ({ project, onClose }) => {
                 .architecture-text {
                     margin-top: 0.5rem;
                     font-family: monospace;
-                    background: rgba(0,0,0,0.3);
+                    background: rgba(241, 234, 222, 0.9);
+                    border: 1px solid rgba(140, 112, 74, 0.16);
+                    color: var(--text-main);
                     padding: 1rem;
                     border-radius: 8px;
                     font-size: 0.9rem !important;
@@ -216,24 +219,24 @@ const ProjectModal = ({ project, onClose }) => {
 
                 .tech-tag {
                     padding: 0.25rem 0.75rem;
-                    background: rgba(255,255,255,0.05);
-                    border: 1px solid rgba(255,255,255,0.1);
+                    background: rgba(255, 252, 246, 0.85);
+                    border: 1px solid rgba(140, 112, 74, 0.2);
                     border-radius: 9999px;
                     font-size: 0.85rem;
-                    color: #fff;
+                    color: var(--text-main);
                 }
 
                 .modal-footer {
                     padding: 1.5rem 2.5rem;
-                    border-top: 1px solid rgba(255,255,255,0.05);
+                    border-top: 1px solid rgba(140, 112, 74, 0.14);
                     display: flex;
                     gap: 1rem;
-                    background: rgba(0,0,0,0.2);
+                    background: rgba(241, 234, 222, 0.55);
                 }
 
                 .modal-btn {
                     padding: 0.75rem 1.5rem;
-                    border-radius: 12px;
+                    border-radius: 9999px;
                     font-weight: 600;
                     font-size: 0.95rem;
                     text-decoration: none;
@@ -244,23 +247,24 @@ const ProjectModal = ({ project, onClose }) => {
                 }
 
                 .modal-btn-github {
-                    background: rgba(255,255,255,0.1);
-                    color: #fff;
-                    border: 1px solid rgba(255,255,255,0.2);
+                    background: rgba(255, 252, 246, 0.85);
+                    color: var(--text-main);
+                    border: 1px solid rgba(140, 112, 74, 0.25);
                 }
 
                 .modal-btn-github:hover {
-                    background: rgba(255,255,255,0.15);
+                    background: #fffcf6;
+                    border-color: #a67c37;
                 }
 
                 .modal-btn-live {
-                    background: linear-gradient(135deg, #4facfe, #00f2fe);
-                    color: #000;
+                    background: #241f1b;
+                    color: #fffcf6;
                 }
 
                 .modal-btn-live:hover {
-                    opacity: 0.9;
-                    box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+                    background: #a67c37;
+                    box-shadow: 0 6px 18px rgba(166, 124, 55, 0.35);
                 }
 
                 @media (max-width: 768px) {
